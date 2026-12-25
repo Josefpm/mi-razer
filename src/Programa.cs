@@ -1,12 +1,15 @@
 ﻿// Arranque, icono junto al reloj y ajustes guardados en "ajustes.txt", al lado del programa.
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Microsoft.Win32;
 using Forms = System.Windows.Forms;
 using Gdi = System.Drawing;
@@ -80,54 +83,116 @@ public class Ajustes
 static class Programa
 {
     // Único sitio donde se cambia la versión; compilar.ps1 la usa para el nombre del fichero.
-    public const string Version = "1.1.0";
+    public const string Version = "1.2.0";
 #if INGLES
     public const string Nombre = "My Razer", Coletilla = " - keyboard and mouse";
 #else
     public const string Nombre = "Mi Razer", Coletilla = " - teclado y ratón";
 #endif
 
+    // Para gastar poca memoria hay dos modos y nunca coinciden: la ventana, y el fondo (--fondo),
+    // que solo atiende los atajos y los avisos. Al pasar de uno a otro, un proceso nuevo releva al anterior.
     [STAThread]
     static void Main(string[] args)
     {
-        // Si ya está abierta, solo se muestra su ventana.
-        bool primera;
-        EventWaitHandle mostrar = new EventWaitHandle(false, EventResetMode.AutoReset, "LuzCynosa.Mostrar", out primera);
-        if (!primera) { mostrar.Set(); return; }
+        Predicate<string> pide = delegate(string a) { return Array.IndexOf(args, a) >= 0; };
+        bool fondo = pide("--fondo"), relevo = pide("--relevo"), primera;
+        EventWaitHandle mostrar;
+        int inicio = Environment.TickCount;
+        while (true)
+        {
+            mostrar = new EventWaitHandle(false, EventResetMode.AutoReset, "LuzCynosa.Mostrar", out primera);
+            if (primera) break;
+            if (!relevo || Environment.TickCount - inicio > 5000)
+            {
+                if (!fondo) mostrar.Set();       // ya está abierta: solo se muestra su ventana
+                return;
+            }
+            mostrar.Close();
+            Thread.Sleep(30);
+        }
+        string siguiente = fondo ? EnFondo(mostrar, pide("--pausa"), pide("--aviso")) : ConVentana(mostrar, pide("--pausa"), !relevo);
+        mostrar.Close();
+        if (siguiente != null) Process.Start(new ProcessStartInfo(typeof(Programa).Assembly.Location, siguiente + " --relevo") { UseShellExecute = false });
+    }
 
+    // Los dos modos devuelven cómo arrancar el siguiente, o null para salir del todo.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static string ConVentana(EventWaitHandle mostrar, bool pausado, bool avisar)
+    {
+        RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;   // sin cargar el controlador de la gráfica
         Application wpf = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         App app = new App();
-        bool fondo = Array.IndexOf(args, "--fondo") >= 0;
-
+        bool salir = false;
+        if (pausado) app.Pausar(true);
         Action abrir = delegate
         {
             app.Ventana.Show();
             app.Ventana.WindowState = WindowState.Normal;
             app.Ventana.Activate();
         };
-        Forms.ContextMenuStrip menu = new Forms.ContextMenuStrip();
-        menu.Items.Add(Idioma.T("Abrir ", "Open ") + Nombre + " " + Version, null, delegate { abrir(); });
-        Forms.ToolStripMenuItem pausa = new Forms.ToolStripMenuItem(Idioma.T("Pausar atajos", "Pause shortcuts")) { CheckOnClick = true };
-        pausa.CheckedChanged += delegate { app.Pausar(pausa.Checked); };
-        menu.Items.Add(pausa);
-        menu.Items.Add(Idioma.T("Salir", "Exit"), null, delegate { app.Saliendo = true; app.Ventana.Close(); wpf.Shutdown(); });
-
-        using (Forms.NotifyIcon icono = new Forms.NotifyIcon { Text = Nombre + " " + Version, Icon = Icono(), ContextMenuStrip = menu, Visible = true })
+        app.Ventana.Closed += delegate { wpf.Shutdown(); };
+        wpf.SessionEnding += delegate { salir = true; };
+        RegisteredWaitHandle espera = ThreadPool.RegisterWaitForSingleObject(mostrar, delegate { wpf.Dispatcher.BeginInvoke(abrir); }, null, -1, false);
+        using (Bandeja(abrir, pausado, delegate(bool si) { pausado = si; app.Pausar(si); }, delegate { salir = true; app.Ventana.Close(); }))
         {
-            icono.MouseClick += delegate(object o, Forms.MouseEventArgs e) { if (e.Button == Forms.MouseButtons.Left) abrir(); };
-            app.AlOcultar = delegate { icono.ShowBalloonTip(4000, Nombre + Idioma.T(" sigue activa", " is still running"), Idioma.T("Se queda en los iconos junto al reloj. Para cerrarla del todo: clic derecho en el icono y «Salir».", "It stays in the icons next to the clock. To close it completely, right-click the icon and choose “Exit”."), Forms.ToolTipIcon.None); };
-            app.OcultarAlCerrar = true;
-            app.Ventana.Closed += delegate { wpf.Shutdown(); };
-            wpf.SessionEnding += delegate { app.Saliendo = true; };
-            ThreadPool.RegisterWaitForSingleObject(mostrar, delegate { wpf.Dispatcher.BeginInvoke(abrir); }, null, -1, false);
-            if (!fondo) abrir();
+            abrir();
             wpf.Run();
-            icono.Visible = false;
         }
+        espera.Unregister(null);
         app.Terminar();
-        GC.KeepAlive(mostrar);
+        return salir ? null : "--fondo" + (pausado ? " --pausa" : "") + (avisar ? " --aviso" : "");
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static string EnFondo(EventWaitHandle mostrar, bool pausado, bool avisar)
+    {
+        DispatcherFrame bucle = new DispatcherFrame();
+        Dispatcher hilo = Dispatcher.CurrentDispatcher;
+        Action<string, bool> callar = delegate { };
+        Ajustes ajustes = Ajustes.Leer(callar);
+        Cola cola = new Cola(callar);
+        Avisos avisos = new Avisos(ajustes, cola);
+        Motor motor = new Motor();
+        bool ventana = false, terminado = false;
+        motor.Poner(ajustes.Atajos);
+        if (pausado) motor.Pausar(true);
+        DispatcherTimer vigilar = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+        vigilar.Tick += delegate { avisos.Vigilar(); };
+        vigilar.IsEnabled = ajustes.AvisoMayus || ajustes.AvisoNum;
+
+        Action terminar = delegate
+        {
+            if (terminado) return;
+            terminado = true;
+            vigilar.Stop(); avisos.Quitar(); cola.Terminar(); motor.Terminar();
+            bucle.Continue = false;
+        };
+        Action abrir = delegate { if (!terminado) { ventana = true; terminar(); } };
+        SessionEndingEventHandler alCerrarSesion = delegate { hilo.Invoke(terminar); };
+        SystemEvents.SessionEnding += alCerrarSesion;
+        RegisteredWaitHandle espera = ThreadPool.RegisterWaitForSingleObject(mostrar, delegate { hilo.BeginInvoke(abrir); }, null, -1, false);
+        using (Forms.NotifyIcon icono = Bandeja(abrir, pausado, delegate(bool si) { pausado = si; motor.Pausar(si); }, terminar))
+        {
+            if (avisar) icono.ShowBalloonTip(4000, Nombre + Idioma.T(" sigue activa", " is still running"), Idioma.T("Se queda en los iconos junto al reloj. Para cerrarla del todo: clic derecho en el icono y «Salir».", "It stays in the icons next to the clock. To close it completely, right-click the icon and choose “Exit”."), Forms.ToolTipIcon.None);
+            Dispatcher.PushFrame(bucle);
+        }
+        SystemEvents.SessionEnding -= alCerrarSesion;
+        espera.Unregister(null);
+        return ventana ? "--ventana" + (pausado ? " --pausa" : "") : null;
+    }
+
+    static Forms.NotifyIcon Bandeja(Action abrir, bool pausado, Action<bool> pausar, Action salir)
+    {
+        Forms.MenuItem pausa = new Forms.MenuItem(Idioma.T("Pausar atajos", "Pause shortcuts")) { Checked = pausado };
+        pausa.Click += delegate { pausa.Checked = !pausa.Checked; pausar(pausa.Checked); };
+        Forms.ContextMenu menu = new Forms.ContextMenu(new[] {
+            new Forms.MenuItem(Idioma.T("Abrir ", "Open ") + Nombre + " " + Version, delegate { abrir(); }), pausa,
+            new Forms.MenuItem(Idioma.T("Salir", "Exit"), delegate { salir(); }) });
+        Forms.NotifyIcon icono = new Forms.NotifyIcon { Text = Nombre + " " + Version, Icon = Icono(), ContextMenu = menu, Visible = true };
+        icono.MouseClick += delegate(object o, Forms.MouseEventArgs e) { if (e.Button == Forms.MouseButtons.Left) abrir(); };
+        return icono;
+    }
     static Gdi.Icon Icono()
     {
         using (Stream s = typeof(Programa).Assembly.GetManifestResourceStream("icono.ico"))

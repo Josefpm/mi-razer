@@ -60,7 +60,7 @@ public class Luz
     void Animar(DependencyProperty p, AnimationTimeline t)
     {
         t.RepeatBehavior = RepeatBehavior.Forever;
-        Timeline.SetDesiredFrameRate(t, 10);
+        Timeline.SetDesiredFrameRate(t, 5);   // cambia tan despacio que basta
         Pincel.BeginAnimation(p, t);
     }
 }

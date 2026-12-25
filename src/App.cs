@@ -27,11 +27,8 @@ public class App
     readonly DispatcherTimer vigilar = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
     readonly DibujoTeclado teclado = new DibujoTeclado(), miniTeclado = new DibujoTeclado();
     readonly DibujoRaton raton = new DibujoRaton(), miniRaton = new DibujoRaton();
-    Color? temporal;                     // color de aviso puesto ahora mismo
-    bool avisado, terminado;
-
-    public bool OcultarAlCerrar, Saliendo;
-    public Action AlOcultar = delegate { };
+    Avisos avisos;
+    bool terminado;
 
     public App()
     {
@@ -64,6 +61,7 @@ public class App
         };
         new PanelRaton(Ventana, cola, raton.Luz);
         ajustes = Ajustes.Leer(Estado);
+        avisos = new Avisos(ajustes, cola);
         Capturador capturador = new Capturador(Ventana, motor);
         PanelBotones botones = null;
         PanelAtajos atajos = new PanelAtajos(Ventana, ajustes, motor, capturador, Estado, delegate { botones.Pintar(); Resaltar(); });
@@ -78,13 +76,7 @@ public class App
             };
         PrepararAvisos();
         PrepararInicio();
-        Ventana.Closing += delegate(object o, System.ComponentModel.CancelEventArgs e)
-        {
-            if (!OcultarAlCerrar || Saliendo) { Terminar(); return; }
-            e.Cancel = true;             // sigue junto al reloj
-            Ventana.Hide();
-            if (!avisado) { avisado = true; AlOcultar(); }
-        };
+        Ventana.Closing += delegate { Terminar(); };
         cargando = false;
         Pintar();
     }
@@ -101,7 +93,7 @@ public class App
         if (terminado) return;
         terminado = true;
         vigilar.Stop();
-        if (temporal != null) cola.Poner("aviso", delegate { Dispositivo.Teclado.Restaurar(); });
+        avisos.Quitar();
         cola.Terminar();
         motor.Terminar();
     }
@@ -116,10 +108,6 @@ public class App
     }
 
     // ---------- Color con Bloq Mayús y Bloq Num ----------
-
-    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern short GetKeyState(int vk);
-
-    static bool Activada(int vk) { return (GetKeyState(vk) & 1) != 0; }
 
     void PrepararAvisos()
     {
@@ -149,22 +137,12 @@ public class App
         ver();
     }
 
-    // Si coinciden los dos avisos, manda Bloq Mayús.
     void Vigilar()
     {
-        bool mayus = Activada(0x14), num = Activada(0x90);
-        if (Ventana.IsVisible) { teclado.Led(0x14, mayus); teclado.Led(0x90, num); teclado.Led(0x91, Activada(0x91)); }
-        Color? c = null;
-        if (ajustes.AvisoMayus && mayus) c = ajustes.ColorMayus;
-        else if (ajustes.AvisoNum && num != ajustes.NumAlDesactivar) c = ajustes.ColorNum;
-        teclado.Luz.Temporal(c);
-        if (Nullable.Equals(c, temporal)) return;
-        temporal = c;
-        cola.Poner("aviso", delegate
-        {
-            if (c != null) Dispositivo.Teclado.ColorTemporal(c.Value.R, c.Value.G, c.Value.B); else Dispositivo.Teclado.Restaurar();
-        });
+        if (Ventana.IsVisible) foreach (int vk in new[] { 0x14, 0x90, 0x91 }) teclado.Led(vk, Avisos.Activada(vk));
+        teclado.Luz.Temporal(avisos.Vigilar());
     }
+
     void PrepararInicio()
     {
         CheckBox inicio = B<CheckBox>("conWindows");
@@ -243,7 +221,7 @@ public class App
             else if (s) t.Espectro();
             else if (n) t.Apagado();
         });
-        temporal = null;                 // el cambio pisa el color de aviso: se volverá a poner si toca
+        avisos.Olvidar();                // el cambio pisa el color de aviso: se volverá a poner si toca
         Pintar();
     }
 
