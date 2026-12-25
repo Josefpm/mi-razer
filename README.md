@@ -31,7 +31,7 @@ Light, DPI and polling rate are stored in the devices themselves. Shortcuts, mac
 
 ## Install
 
-1. Download **My-Razer-1.1.0.exe** (English) or **Mi-Razer-1.1.0.exe** (Spanish) from [Releases](https://github.com/Josefpm/mi-razer/releases/latest).
+1. Download **My-Razer-1.2.0.exe** (English) or **Mi-Razer-1.2.0.exe** (Spanish) from [Releases](https://github.com/Josefpm/mi-razer/releases/latest).
 2. Put it in a folder of its own and open it. There is no installer.
 3. To remove it, untick *Start with Windows* if you had turned it on, choose *Exit* from the icon next to the clock and delete the folder.
 
@@ -45,16 +45,17 @@ Measured on the same Windows 10 PC (4 logical processors, 16 GB of RAM) in Decem
 
 | | My Razer | Razer Synapse |
 |---|---:|---:|
-| Memory, window closed | about 100 MB | 1,148 MB |
-| Memory, window open | about 100 MB | 1,182 MB |
+| Memory, window closed | **about 23 MB** | 1,148 MB |
+| Memory, window open | about 80 MB | 1,182 MB |
 | Processor, window closed | under 0.1 % | 0.15 % |
-| Processor, window open | up to 0.7 % | 3.7 % |
+| Processor, window open | 0 to 2 % | 3.7 % |
 | Processes | 1 | 10 |
 | Disk space | 0.2 MB | about 1,900 MB |
 
 How to read it fairly:
 
 - Synapse was measured **at its login screen**, without signing in, and **with its four background services stopped**. In normal use its figures may be different.
+- My Razer keeps only a minimal program next to the clock; the window is loaded when you open it and removed from memory when you close it. With the window open, it uses the processor only while drawing a moving light effect.
 - Memory is the sum of each process's working set, which counts shared memory more than once and so inflates programs with many processes.
 - Disk space covers all the Razer software installed on that PC. My Razer also uses .NET Framework, which already comes with Windows.
 - With the window closed, processor use is very low in both. The clear differences are memory, number of processes and disk space.
@@ -97,7 +98,8 @@ It creates both programs, Spanish and English, from the same source. The code co
 | `Atajos.cs`, `Macro.cs`, `PanelAtajos.cs` | Shortcuts and macros |
 | `Dibujos.cs`, `Rotulo.cs` | Drawings and model names |
 | `Idioma.cs` | Spanish or English |
-| `Programa.cs` | Start-up, tray icon and settings |
+| `Avisos.cs` | Caps Lock and Num Lock colours |
+| `Programa.cs` | Start-up, background mode, tray icon and settings |
 
 ## Known limits
 

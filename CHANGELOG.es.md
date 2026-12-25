@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md) · **Español**
 
+## 1.2.0 – 25/12/2026
+
+- Mucha menos memoria: unos 23 MB en vez de 100 con la ventana cerrada, y unos 80 con ella abierta. Ahora la ventana solo se carga mientras la usas.
+- Volver a abrir la ventana tarda algo menos de un segundo.
+- Licencia nueva, PolyForm Noncommercial 1.0.0: no se permite vender la app.
+
 ## 1.1.0 – 25/12/2026
 
 Primera versión pública.

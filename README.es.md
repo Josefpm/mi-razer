@@ -31,7 +31,7 @@ La luz, los DPI y la frecuencia se guardan en los propios dispositivos. Los ataj
 
 ## Instalación
 
-1. Descarga **Mi-Razer-1.1.0.exe** (español) o **My-Razer-1.1.0.exe** (inglés) desde [Releases](https://github.com/Josefpm/mi-razer/releases/latest).
+1. Descarga **Mi-Razer-1.2.0.exe** (español) o **My-Razer-1.2.0.exe** (inglés) desde [Releases](https://github.com/Josefpm/mi-razer/releases/latest).
 2. Ponlo en una carpeta propia y ábrelo. No hay instalador.
 3. Para quitarlo, desmarca *Iniciar con Windows* si lo habías activado, elige *Salir* en el icono junto al reloj y borra la carpeta.
 
@@ -45,16 +45,17 @@ Medido en el mismo ordenador con Windows 10 (4 procesadores lógicos y 16 GB de 
 
 | | Mi Razer | Razer Synapse |
 |---|---:|---:|
-| Memoria, ventana cerrada | unos 100 MB | 1148 MB |
-| Memoria, ventana abierta | unos 100 MB | 1182 MB |
+| Memoria, ventana cerrada | **unos 23 MB** | 1148 MB |
+| Memoria, ventana abierta | unos 80 MB | 1182 MB |
 | Procesador, ventana cerrada | menos del 0,1 % | 0,15 % |
-| Procesador, ventana abierta | hasta el 0,7 % | 3,7 % |
+| Procesador, ventana abierta | del 0 al 2 % | 3,7 % |
 | Procesos | 1 | 10 |
 | Espacio en disco | 0,2 MB | unos 1900 MB |
 
 Para leerlo con justicia:
 
 - Synapse se midió **en su pantalla de inicio de sesión**, sin entrar, y **con sus cuatro servicios de fondo parados**. En uso normal sus cifras pueden ser distintas.
+- Mi Razer solo deja junto al reloj un programa mínimo; la ventana se carga al abrirla y desaparece de la memoria al cerrarla. Con la ventana abierta, solo usa el procesador mientras dibuja un efecto de luz en movimiento.
 - La memoria es la suma del espacio de trabajo de cada proceso. Esa suma cuenta varias veces la memoria compartida, así que infla los programas con muchos procesos.
 - El espacio en disco incluye todo el software de Razer instalado en ese ordenador. Mi Razer usa además .NET Framework, que ya viene con Windows.
 - Con la ventana cerrada, el uso de procesador es muy bajo en los dos. Las diferencias claras son la memoria, el número de procesos y el disco.
@@ -97,7 +98,8 @@ Crea los dos programas, en español y en inglés, a partir del mismo código.
 | `Atajos.cs`, `Macro.cs`, `PanelAtajos.cs` | Atajos y macros |
 | `Dibujos.cs`, `Rotulo.cs` | Dibujos y nombres de los modelos |
 | `Idioma.cs` | Español o inglés |
-| `Programa.cs` | Arranque, icono junto al reloj y ajustes |
+| `Avisos.cs` | Colores con Bloq Mayús y Bloq Num |
+| `Programa.cs` | Arranque, modo de fondo, icono junto al reloj y ajustes |
 
 ## Límites conocidos
 

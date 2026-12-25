@@ -2,6 +2,12 @@
 
 **English** · [Español](CHANGELOG.es.md)
 
+## 1.2.0 – 2026-12-25
+
+- Much less memory: about 23 MB instead of 100 with the window closed, and about 80 with it open. The window is now loaded only while you use it.
+- Reopening the window takes a little under a second.
+- New licence, PolyForm Noncommercial 1.0.0: selling the app is not allowed.
+
 ## 1.1.0 – 2026-12-25
 
 First public release.
