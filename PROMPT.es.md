@@ -70,6 +70,7 @@ Explícame las cosas con palabras sencillas; puede que no sepa programar. Sigue 
    desenchufar. Dime con claridad qué has probado, qué ha fallado y qué no has podido probar.
 
 8. ENTRÉGAME el .exe, el código fuente y un README corto con mis modelos, lo que funciona y lo
-   que no. Cita a Mi Razer (Josefpm) y a OpenRazer, y revisa las licencias de los dos
-   proyectos antes de que lo comparta con nadie.
+   que no. Cita a Mi Razer (Josefpm) y a OpenRazer. La licencia de Mi Razer prohíbe venderlo y
+   cualquier uso comercial: incluye su fichero LICENSE y revisa la licencia de OpenRazer antes
+   de que lo comparta con nadie.
 ```

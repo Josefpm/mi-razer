@@ -65,6 +65,7 @@ Explain things to me in plain language; I may not be a programmer. Work in this 
    clearly what you tested, what failed and what you couldn't test.
 
 8. DELIVER the .exe, the source code and a short README with my models, what works and what
-   doesn't. Credit Mi Razer (Josefpm) and OpenRazer, and check both projects' licences before
-   I share it with anyone.
+   doesn't. Credit Mi Razer (Josefpm) and OpenRazer. Mi Razer's licence forbids selling it or
+   any commercial use: include its LICENSE file and check OpenRazer's licence before I share
+   it with anyone.
 ```
