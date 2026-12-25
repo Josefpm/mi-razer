@@ -1,0 +1,4 @@
+# Programas compilados: se descargan desde Releases / Built programs live in Releases
+*.exe
+# Ajustes personales / Personal settings
+ajustes.txt
