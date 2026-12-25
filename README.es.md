@@ -110,6 +110,6 @@ Crea los dos programas, en español y en inglés, a partir del mismo código.
 - El conocimiento del protocolo USB viene de [OpenRazer](https://github.com/openrazer/openrazer), el controlador de código abierto de Razer para Linux. Gracias.
 - Hecho por Josefpm con la ayuda de Claude.
 - Es un proyecto independiente, **sin relación con Razer Inc., que ni lo respalda ni le da soporte.** Razer, Cynosa, DeathAdder, Synapse y Chroma son marcas de Razer Inc. y aquí solo se usan para decir con qué dispositivos funciona. Los dibujos y las letras son originales.
-- Todavía no se ha elegido licencia. Se ofrece tal cual, sin ninguna garantía.
+- Licencia [GNU GPL v2.0](LICENSE) (texto oficial en inglés): puedes usarla, cambiarla y compartirla, pero si repartes tu versión debes compartir también su código con la misma licencia. Se ofrece sin ninguna garantía.
 
 Consulta el [registro de cambios](CHANGELOG.es.md).

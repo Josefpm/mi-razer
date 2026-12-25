@@ -110,6 +110,6 @@ It creates both programs, Spanish and English, from the same source. The code co
 - Knowledge of the USB protocol comes from [OpenRazer](https://github.com/openrazer/openrazer), the open-source Razer driver for Linux. Thank you.
 - Made by Josefpm with the help of Claude.
 - This is an independent project, **not affiliated with, endorsed by or supported by Razer Inc.** Razer, Cynosa, DeathAdder, Synapse and Chroma are trademarks of Razer Inc., used here only to say which devices it works with. The drawings and lettering are original.
-- No licence has been chosen yet. It is provided as is, without any warranty.
+- Licensed under the [GNU GPL v2.0](LICENSE): you may use, change and share it, but if you distribute your version you must share its source code under the same licence. It comes without any warranty.
 
 See the [changelog](CHANGELOG.md).
